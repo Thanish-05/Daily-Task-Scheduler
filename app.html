@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Daily Task Scheduler</title>
+
+<style>
+body {
+    font-family: Arial; margin: 0; background: #f0f2f5;
+}
+header {
+    background: #4a90e2; padding: 20px;
+    text-align: center; color: white;
+    font-size: 28px;
+}
+nav {
+    background: #ffffff; padding: 15px; display: flex;
+    justify-content: center; gap: 30px;
+    border-bottom: 2px solid #ddd;
+}
+nav a {
+    font-size: 18px; cursor: pointer; color: #333;
+    text-decoration: none; padding: 8px 15px; border-radius: 5px;
+    transition: 0.3s;
+}
+nav a:hover { background: #4a90e2; color: white; }
+section { display: none; padding: 25px; }
+.active { display: block; }
+
+input, button { padding: 10px; margin: 5px 0; width: 250px; }
+button {
+    background: #4a90e2; color: white; border: none; cursor: pointer;
+}
+button:hover { background: #3577c7; }
+
+table {
+    width: 100%; border-collapse: collapse; margin-top: 15px;
+}
+th, td {
+    border: 1px solid #aaa; padding: 10px; text-align: left;
+}
+th {
+    background: #4a90e2; color: white;
+}
+</style>
+</head>
+<body>
+
+<header>Daily Task Scheduler</header>
+
+<nav>
+    <a onclick="openModule('addTask')">Add Task</a>
+    <a onclick="openModule('viewTask')">View Tasks</a>
+    <a onclick="openModule('updateTask')">Update Task</a>
+    <a onclick="openModule('deleteTask')">Delete Task</a>
+</nav>
+
+<!-- ADD TASK -->
+<section id="addTask">
+<h2>Add New Task</h2>
+<input type="text" id="taskName" placeholder="Enter Task Name"><br>
+<input type="text" id="taskTime" placeholder="Enter Task Time"><br>
+<button onclick="addTask()">Add Task</button>
+</section>
+
+<!-- VIEW TASK -->
+<section id="viewTask">
+<h2>All Tasks</h2>
+<table>
+<thead>
+<tr><th>ID</th><th>Task</th><th>Time</th></tr>
+</thead>
+<tbody id="taskTable"></tbody>
+</table>
+</section>
+
+<!-- UPDATE TASK -->
+<section id="updateTask">
+<h2>Update Task</h2>
+<input type="number" id="updateId" placeholder="Task ID"><br>
+<input type="text" id="updateName" placeholder="New Task Name"><br>
+<input type="text" id="updateTime" placeholder="New Task Time"><br>
+<button onclick="updateTask()">Update</button>
+</section>
+
+<!-- DELETE TASK -->
+<section id="deleteTask">
+<h2>Delete Task</h2>
+<input type="number" id="deleteId" placeholder="Task ID"><br>
+<button onclick="deleteTask()">Delete</button>
+</section>
+
+<script>
+let tasks = [];
+let count = 1;
+
+function openModule(moduleId) {
+    document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+    document.getElementById(moduleId).classList.add("active");
+
+    if (moduleId === "viewTask") displayTasks();
+}
+
+function addTask() {
+    let name = document.getElementById("taskName").value;
+    let time = document.getElementById("taskTime").value;
+
+    if (name === "" || time === "") {
+        alert("Please fill both fields!");
+        return;
+    }
+
+    tasks.push({ id: count++, name, time });
+    alert("Task Added Successfully!");
+
+    document.getElementById("taskName").value = "";
+    document.getElementById("taskTime").value = "";
+}
+
+function displayTasks() {
+    let table = document.getElementById("taskTable");
+    table.innerHTML = "";
+
+    tasks.forEach(t => {
+        table.innerHTML += `
+            <tr>
+                <td>${t.id}</td>
+                <td>${t.name}</td>
+                <td>${t.time}</td>
+            </tr>`;
+    });
+}
+
+function updateTask() {
+    let id = parseInt(document.getElementById("updateId").value);
+    let newName = document.getElementById("updateName").value;
+    let newTime = document.getElementById("updateTime").value;
+
+    let task = tasks.find(t => t.id === id);
+
+    if (!task) {
+        alert("Task Not Found!");
+        return;
+    }
+
+    if (newName !== "") task.name = newName;
+    if (newTime !== "") task.time = newTime;
+
+    alert("Task Updated!");
+}
+
+function deleteTask() {
+    let id = parseInt(document.getElementById("deleteId").value);
+    tasks = tasks.filter(t => t.id !== id);
+    alert("Task Deleted (if existed)");
+}
+</script>
+
+</body>
+</html>
